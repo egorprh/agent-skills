@@ -1,0 +1,59 @@
+{
+  "source": "https://github.com/yaniv-golan/telegram-webapps-skill/tree/f82df26d58e47e9ff7825b6332c70fbcf14d71de/.agents/skills/telegram-webapps",
+  "commit": "f82df26d58e47e9ff7825b6332c70fbcf14d71de",
+  "license": "MIT",
+  "version": "1.4.0",
+  "distribution": "Telegram AppDev",
+  "reviewed_on": "2026-12-08",
+  "reviewed_sources": [
+    {
+      "url": "https://github.com/BejeweledMe/codex-pro-agent-skills/tree/c246b0582c708b430198f34e045e109a275ec9e8/skills/telegram-mini-apps",
+      "license": null,
+      "use": "Coverage comparison only. No content imported."
+    },
+    {
+      "url": "https://github.com/rijans/agent-skills/tree/b30afad21891ee2a941126b0480f56fb997bbe6a/skills/use-telegram-serverless",
+      "license": "MIT",
+      "use": "Coverage comparison for Serverless. Guidance authored from Telegram documentation."
+    }
+  ],
+  "authoritative_docs": [
+    "https://core.telegram.org/bots/webapps",
+    "https://core.telegram.org/bots/api",
+    "https://core.telegram.org/bots/payments-stars",
+    "https://core.telegram.org/bots/serverless/"
+  ],
+  "files_sha256": {
+    "LICENSE": "c97bb7e8e8220e45aaf14b68c53a1ed3533052621acbdd1452dff7eadbb6c6b2",
+    "README.md": "004b589e97ae98807fe51ef147ba82ab962a4fc1a0c847a9b21c9b430c9af6c7",
+    "SKILL.md": "7b6a512727366c809bb35333f88c7c86a7f376d86308b4841c450e336bed5d35",
+    "assets/answer-web-app-query.js": "8aa1f9250aeecbf7abc84b5cbbaa7a4a546a63abf7f3fbfc407fec82b2428b41",
+    "assets/answer_web_app_query.py": "7b709d67e270ef2cf768cace6d75acf35aef12d8667e5987575bb6a787f86b55",
+    "assets/bot-handlers/bot_go_handler.go": "718952873c2b68a7c9fd637acfe44831acebf96daef2920e790ce5bfb8a02548",
+    "assets/bot-handlers/bot_node_telegraf.js": "91f91b79ad6a80e97f449714493b9c1d602da58e9a139fd83a9d097bf8f5f3e7",
+    "assets/bot-handlers/bot_node_telegram_bot_api.js": "0b6a19a338ee4b0fc2c2eebffebb329779d618913eff630e87d683a67bfaf782",
+    "assets/bot-handlers/bot_python_ptb.py": "a244f96fd2e086f86478021fb8d49684feb5d341ace0d2f90b809deb17544b28",
+    "assets/miniapp-boilerplate.html": "312ce8cbe81b096f7a69cba379ebba8f8f688c2d47e81127b7afda7866103985",
+    "assets/miniapp-mock.js": "2b7babb3cc32901f2f9e3601041ba9b6c46f70b2e60df6ec84657d2f0a62c75c",
+    "assets/miniapp-native.css": "4464a30ffa65850677f21ee94bcd1e19c2bd3ab090879a01edb33e3929b4b13e",
+    "assets/theme.css": "091ff073b59dd2f55f9b7025d689400b3df7211a0ed7de087e49523ca8472f8f",
+    "evals/evals.json": "5c304807cabe11ebdd88c26ea723e2c85831dea93a171ddc4ae6450cf2326b21",
+    "references/advanced-apis.md": "cd97c57d1d3a9ab58e771f8881dc2a16ca56da2cdf31b704a4d2e09b80605dd5",
+    "references/backend-validation.md": "fc434606c3b179a67c1f9cad7d675ccfa74510a195e88f81bb9a3257d722aa23",
+    "references/bot-setup.md": "da256bb79f95f4b030366dd8239ed05bfe5baeee65ba518058c454680e81964b",
+    "references/developer-setup.md": "38b8b52398b0d4fb0050808f1e7dde66c839abda666cc7fd543fbff5c5b8dd6f",
+    "references/js-api.md": "9504c7f2e2760f9d0e029e497d5db5224ea8b00f8634ba3148e84bbde80d417c",
+    "references/lifecycle.md": "307ee130f5bc0b09ee88265cba8a41de561afec4219bc9e98cbc5408b8f6fa94",
+    "references/native-sharing.md": "75588418102fbff86851a2819633d1c6ecb16b64ab33808ef56302c49a0eb16b",
+    "references/navigation.md": "f33f57a517bdd2d339ba9ff68600e749d1b5877cc0d0e1497b90d4ff7410be6e",
+    "references/payments.md": "68d9ca9a8a4ddbbea3eb85e3874d6e31765dd0ffaad21204958959fcda08ed42",
+    "references/security.md": "61fbba3b02367433b9c024a9807f210f3babd9924a1e1871c39c432f9d1bb9bf",
+    "references/serverless.md": "b0a43ca0a69c9f4a1ffd48ea7a75d3ad030b9280c30df28f378a2e856f1fae27",
+    "references/ux-patterns.md": "b5312aa00485b8eda8a2b1be12da796654712baa4101697d525abf7fd7a80551",
+    "scripts/generate_test_init_data.py": "af154462b8c31ae03ed92bfbb9ace7cd66c7b201564468e9996606a50fbcb665",
+    "scripts/smoke_test_endpoint.sh": "f84eb4f570723f20e368776738aec801a895584f8c2b912cf4db134696dc3f74",
+    "scripts/validate-init-data.js": "ff97a70f990548fa3f1caf18ba681389b70a9320c2cd580f31fa336043709bd6",
+    "scripts/validate_init_data.go": "4ac34fe8f6034f73a8ed6d683eb44a193380454d857dda358b4091ebf9dd5a25",
+    "scripts/validate_init_data.py": "4d158d88939537838e19cbf2d57caaf9b186f1e2390b511c28af8685969ea053"
+  }
+}
