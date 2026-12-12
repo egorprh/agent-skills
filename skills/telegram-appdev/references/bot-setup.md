@@ -1,6 +1,6 @@
 # Bot & Mini App Setup Guide
 
-This guide walks through setting up a Telegram bot and attaching a Mini App to it.
+This guide walks through setting up a Telegram bot and attaching a Mini App to it. Use a test bot by default. Before registering a Mini App or changing settings on a live bot, verify the bot and target URL and follow the [production changes rule](../SKILL.md#production-changes).
 
 ## Prerequisites
 
@@ -30,20 +30,9 @@ Your app is now accessible at: `https://t.me/yourbot/yourapp`
 
 ## Step 3: Set the Menu Button (optional)
 
-Replace the default keyboard icon with your app:
+The bot operator can configure the Mini App menu button in BotFather. Open the bot's settings, choose Menu Button, and provide the label and HTTPS app URL. Verify the launch on a test bot first. Use the [production changes rule](../SKILL.md#production-changes) for a live bot.
 
-1. BotFather → `/mybots` → select bot → "Bot Settings" → "Menu Button"
-2. Or configure via Bot API:
-```
-POST https://api.telegram.org/bot<TOKEN>/setChatMenuButton
-{
-  "menu_button": {
-    "type": "web_app",
-    "text": "Open App",
-    "web_app": { "url": "https://yourapp.com" }
-  }
-}
-```
+[Official menu button setup](https://core.telegram.org/bots/webapps#launching-mini-apps-from-the-menu-button)
 
 ## Step 4: Launch Methods
 

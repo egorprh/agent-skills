@@ -584,34 +584,22 @@ If the app still does not expand, check that you are calling `expand()` in a use
 
 Any host that serves your app over HTTPS on a public domain works — Telegram only requires a valid TLS cert.
 
-### 2. Deploy
+### 2. Prepare the deployment
 
-**Vercel:**
-```bash
-vercel --prod
-```
+Identify the project's hosting provider and release workflow, including branches or CI jobs that automatically deploy to production. Check the production changes rule before triggering any of them. Verify the build, public HTTPS URL, backend connectivity, environment settings, and rollback plan on a preview or staging environment. Give the operator the preview URL for verification and list the intended production HTTPS URL and release steps separately. Follow the [production changes rule](../SKILL.md#production-changes) before deploying.
 
-**Netlify:**
-```bash
-netlify deploy --prod --dir=dist   # adjust dist/ to your build output folder
-```
+[Official Vercel deployment guide](https://vercel.com/docs/deployments) · [Official Netlify deployment guide](https://docs.netlify.com/deploy/deploy-overview/)
 
-**Railway / Render:** push to your connected git branch — CI triggers automatically.
+### 3. Verify the registered URL in BotFather
 
-Note your deployed URL (e.g. `https://myapp.vercel.app`).
-
-### 3. Register or update the URL in BotFather
-
-**First deploy** — you already entered the URL during `/newapp`. You're set.
-
-**URL changed** (new host, new domain):
+Compare the full registered URL, including its path, with the intended production HTTPS URL. If they differ, give the operator the production URL and the BotFather path below. The same [production changes rule](../SKILL.md#production-changes) applies to changing a live URL.
 ```
 @BotFather → /mybots → select your bot
 → Bot Settings → Configure Mini App → Edit URL
 → paste the new HTTPS URL
 ```
 
-Skipping this step gives every user a "Domain not allowed" error. There is no grace period — the old URL stops working the moment Telegram's CDN doesn't recognize it.
+After an approved URL change, verify that the Mini App opens from the bot and from any existing entry points.
 
 ### 4. Environment variables checklist
 
