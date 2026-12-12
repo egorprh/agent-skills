@@ -1,15 +1,14 @@
-# Agent Skills
+# Egor Prikhodko Agent Skills
 
-A collection of skills for coding agents.
+A collection of skills for AI coding agents, maintained by Egor Prikhodko.
 
 ## Telegram AppDev
 
-[Telegram AppDev](skills/telegram-appdev/README.md) helps developers build and review Telegram Mini Apps. It covers launch methods, bot and backend integration, native navigation, display modes, and Telegram Stars payments and subscriptions.
-
-Install the skill with the skills CLI. Replace `OWNER/REPOSITORY` with the GitHub repository path.
+Build and review Telegram Mini Apps. Covers launch flows, authentication,
+native controls, Telegram Stars, and Telegram Serverless.
 
 ```bash
-npx skills add OWNER/REPOSITORY --skill telegram-appdev
+npx skills add egorprh/agent-skills --skill telegram-appdev -a codex
 ```
 
-Each skill has its own instructions and license in its directory under `skills/`.
+[Documentation](skills/telegram-appdev/README.md) · [skills.sh](https://skills.sh/egorprh/agent-skills/telegram-appdev)
