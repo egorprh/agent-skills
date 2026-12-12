@@ -1,17 +1,17 @@
 # Telegram Serverless
 
-Используй этот раздел, когда проект уже содержит `tgcloud/` или владелец выбрал Telegram Serverless. Проверь конфиг нужного бота, версию CLI и привязку окружения. Существующий собственный API может продолжать обслуживать Mini App.
+Use this guide if the project already contains `tgcloud/` or the project owner chooses Telegram Serverless. Verify the bot configuration, CLI version, and target environment. A Mini App can keep using its existing custom API.
 
-- `tgcloud/handlers/` принимает события Bot API, `tgcloud/endpoints/` обслуживает вызовы Mini App, `tgcloud/tasks/` выполняет фоновые задачи. Платформа запускает JavaScript-модули в V8 с собственными `sdk/api`, `sdk/db`, `sdk/fetch` и `sdk/tasks`. Проверь доступные API, лимиты и совместимость зависимостей перед переносом кода, который использует Node.js.
-- В интерфейсе вызови `Telegram.WebApp.Serverless.call(name, input, callback)` через официальный bridge с обработкой отсутствия метода и ошибок. Платформа проверяет `initData` до вызова endpoint. В endpoint бери идентичность из `ctx.initData.user`, а `input` валидируй и проверяй право пользователя на каждую запись. Для защищённого endpoint выбери способ запуска, который передаёт `initData`.
-- Храни секреты средствами платформы, исключи `.tgcloud/credentials` из Git и клиентской сборки. Настрой SQLite через `schema.js` и `sdk/db`. Собери фронтенд в каталог, заданный конфигурацией статического хостинга. На хосте Telegram зарезервирован путь `/api/`.
-- `tgcloud run` выполняет выбранную локальную функцию на платформе с переданным контекстом. Тестируй на отдельном боте с тестовыми данными, особенно операции записи. Просмотри план через `tgcloud migrate --dry-run --local` перед релизом со сменой схемы. `tgcloud push` без путей зеркалирует проект, а миграции применяются отдельной командой. Для утверждённого релиза проверь изменение схемы, состояние после выкладки, логи и возможность отката к предыдущему коду с текущей схемой.
+- Use `tgcloud/handlers/` for Bot API updates, `tgcloud/endpoints/` for Mini App calls, and `tgcloud/tasks/` for background work. JavaScript modules run in V8 with Telegram's `sdk/api`, `sdk/db`, `sdk/fetch`, and `sdk/tasks`. Check the supported APIs, limits, and dependency compatibility before moving Node.js code.
+- In the frontend, use the official bridge to call `Telegram.WebApp.Serverless.call(name, input, callback)`. Handle errors and clients without the method. Telegram verifies `initData` before invoking the endpoint. Use `ctx.initData.user` for identity. Validate `input` and authorize the user for every protected resource the endpoint reads or modifies. Choose a launch mode that provides `initData` for protected endpoints.
+- Use the platform's secret storage. Keep `.tgcloud/credentials` out of Git and browser builds. Define the SQLite schema in `schema.js` and access it through `sdk/db`. Build the frontend into the directory specified in the hosting configuration. Telegram hosting reserves `/api/`.
+- `tgcloud run` executes a selected local function on the platform with the supplied context. Use a separate test bot and test data, especially for writes. Preview schema changes with `tgcloud migrate --dry-run --local`. A full `tgcloud push` mirrors the project. Apply migrations separately. For an approved release, verify schema changes, deployment state, and logs, and check that the previous code can run against the current schema.
 
-## Фоновые задачи и расписания
+## Background tasks and schedules
 
-Используй `tasks.enqueue(name, input, { delay })` для работы после ответа endpoint или обработчика. `delay` задаётся в секундах. Для регулярной работы объяви `schedules` в `tgcloud.jsonc`. Расписание использует cron в UTC. Развёртывай расписания полным `tgcloud push`.
+Use `tasks.enqueue(name, input, { delay })` for work that should run after an endpoint or handler responds. Specify `delay` in seconds. Define recurring work in the `schedules` block of `tgcloud.jsonc`. Schedules use cron in UTC. Deploy them with a full `tgcloud push`.
 
-Минимальная проверка расписания записывает время последнего запуска в `kv`.
+This example records the last schedule run in `kv`.
 
 ```js
 // tgcloud/tasks/checkSchedule.js
@@ -24,7 +24,7 @@ export default async function (_input, ctx) {
 }
 ```
 
-Добавь блок в существующий конфиг проекта.
+Add the block to the project's existing configuration.
 
 ```json
 {
@@ -34,14 +34,14 @@ export default async function (_input, ctx) {
 }
 ```
 
-Проверь задачу на тестовом боте через `npx tgcloud run tasks/checkSchedule '{}'`. Эта команда запускает функцию сразу с реальными хранилищем и Bot API выбранного бота. Для проверки очереди и расписания после развёртывания используй `npx tgcloud tasks` и проверь результат после ближайшего запуска. Задачи выполняются без автоматического повтора. Для явных повторов ограничивай число попыток и защищай побочные эффекты от дублей. Если задаче нужен пользователь или чат, передай проверенный ID во входных данных.
+Test the task on a test bot with `npx tgcloud run tasks/checkSchedule '{}'`. It runs immediately and uses the selected bot's real storage and Bot API. After deploying, use `npx tgcloud tasks` to check the queue and schedule, then verify the result after the next run. Tasks have no automatic retries. If you retry explicitly, cap attempts and prevent duplicate side effects. Pass a verified user or chat ID in the input when the task needs one.
 
-## Выбор хранилища
+## Choose a data store
 
-- `cache` подходит для данных, которые можно пересчитать или запросить заново. Учитывай срок жизни и вытеснение записей при нехватке места.
-- `kv` подходит для постоянных настроек и состояний, доступных по ключу. Обрабатывай отказ записи при заполнении. Для обновлений из нескольких задач используй атомарные операции SDK, например `incr` или `compareAndSwap`.
-- SQLite используй для заказов, платежей и других записей, которые нужно фильтровать, связывать или изменять транзакционно. Управляй схемой и миграциями отдельно от кода.
+- Use `cache` for data you can recompute or fetch again. Account for expiry and eviction when space runs out.
+- Use `kv` for durable settings and state you look up by key. Handle writes that fail when storage fills up. Use atomic operations such as `incr` or `compareAndSwap` to coordinate concurrent updates.
+- Use SQLite for orders, payments, and other records that require filtering, relationships, or transactional updates. Manage the schema and migrations separately from application code.
 
-[Фоновые задачи и расписания](https://core.telegram.org/bots/serverless/#background-tasks) · [cache и kv](https://core.telegram.org/bots/serverless/#cache-and-key-value-storage)
+[Background tasks and schedules](https://core.telegram.org/bots/serverless/#background-tasks) · [cache and kv](https://core.telegram.org/bots/serverless/#cache-and-key-value-storage)
 
-Документация с командами и текущими лимитами: [Telegram Serverless](https://core.telegram.org/bots/serverless/).
+See the [Telegram Serverless documentation](https://core.telegram.org/bots/serverless/) for commands and current limits.

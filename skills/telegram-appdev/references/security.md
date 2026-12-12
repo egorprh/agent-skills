@@ -1,14 +1,14 @@
-# Безопасность Telegram Mini App
+# Telegram Mini App security
 
-## Доверие и сессия
+## Trust and sessions
 
-- Используй [серверную проверку initData](backend-validation.md). Подтверждённый Telegram ID устанавливает личность, а API отдельно проверяет права пользователя на каждый объект. Для публичного просмотра, режима без `initData` и входа создай явные состояния. Пустая строка сама по себе ничего не говорит о подлинности клиента.
-- Обменивай свежий `initData` на сессию с ограниченным сроком действия. Для cookies проверь `HttpOnly`, `Secure`, настройки `SameSite` и CSRF в нужных Telegram WebView. Для bearer-токенов выбери хранение с учётом XSS и избегай постоянного хранения чувствительных данных по умолчанию.
-- Для неповторяемых действий связывай одноразовый серверный идентификатор с пользователем, операцией и сроком жизни. Атомарно фиксируй использование. Повтор платежного события или запроса с тем же идентификатором должен возвращать сохранённый результат без повторной выдачи. Один `auth_date` ограничивает время жизни, но не обеспечивает одноразовость.
+- [Validate initData on the server](backend-validation.md). A verified Telegram ID establishes identity. The API checks that user's permissions for every resource separately. Handle public browsing, missing `initData`, and signed-in sessions explicitly. An empty string alone does not establish whether the client is authentic.
+- Exchange fresh `initData` for a short-lived session. For cookies, check `HttpOnly`, `Secure`, `SameSite`, and CSRF protection in the target Telegram WebViews. For bearer tokens, consider XSS when choosing storage and avoid persisting sensitive data by default.
+- For one-time actions, bind a single-use server identifier to the user, operation, and expiry. Record its use atomically. Duplicate payment events or requests with the same identifier should return the recorded result without repeating fulfillment. `auth_date` limits freshness and does not prevent replay on its own.
 
-## Браузер и сервисы
+## Browser and services
 
-- Предпочитай один origin для интерфейса и API. Для разных origin разрешай известные источники, методы и заголовки через CORS. CORS не заменяет авторизацию API. Начни с узкого CSP, разреши нужный источник SDK и проверь политику в целевых клиентах, включая Telegram Web при его поддержке продуктом.
-- Ограничивай частоту запросов до проверки личности по сетевым признакам и по подтверждённому Telegram ID после входа. На нескольких процессах используй общее хранилище лимитов. Monitor ошибки и аномалии без записи токенов, полного `initData` и лишних данных пользователя.
-- Webhook должен проверять настроенный секрет из заголовка Telegram. При утечке токена отзови его через BotFather, обнови хранилище секретов, бота и сервисы, перепроверь webhook и ошибочные сессии, проверь логи и историю публикации на остаточные копии.
-- Для стороннего валидатора используй [официальный Ed25519](https://core.telegram.org/bots/webapps#validating-data-for-third-party-use) и публичный ключ соответствующего окружения. Токен бота остаётся у владельца.
+- Prefer one origin for the frontend and API. For separate origins, allow known origins, methods, and headers through CORS. Enforce API authorization separately. Start with a restrictive CSP, allow the SDK source, and test the policy on target clients, including Telegram Web where the product supports it.
+- Rate-limit requests by network signals before verification and by verified Telegram ID after sign-in. Use a shared rate-limit store across processes. Monitor errors and anomalies without logging tokens, complete `initData`, or unnecessary user data.
+- Verify the configured Telegram webhook secret header. If a bot token leaks, revoke it through BotFather, update the secret store, bot, and dependent services, recheck the webhook and affected sessions, and check logs and publication history for remaining copies.
+- For third-party verification, use the [official Ed25519 procedure](https://core.telegram.org/bots/webapps#validating-data-for-third-party-use) and the public key for the relevant environment. Keep the bot token with its owner.

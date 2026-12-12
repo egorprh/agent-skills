@@ -1,21 +1,21 @@
-# Проверка initData на своём сервере
+# Validate initData on your own server
 
-1. Получи исходную строку `Telegram.WebApp.initData` по HTTPS. Защищённые операции при пустом `initData` требуют другого подтверждённого способа входа.
-2. Для HMAC разбери строку как параметры URL, отклони повторы ключей и вынеси `hash`. Отсортируй остальные пары `key=value`, соедини через LF. Если в строке есть `signature`, сохрани его в данных для HMAC. Секрет для HMAC вычисляется с ключом `WebAppData` и токеном бота как сообщением. Сравни вычисленный и полученный HMAC в постоянное время.
-3. Проверь `auth_date` как Unix-время в секундах. Примеры отклоняют время из будущего. Если в проекте нужна поправка на часы, задай малый явный допуск и тест на его границу. Используй короткий срок действия для обмена на сессию. Для третьей стороны используй официальный Ed25519 с `bot_id` и публичным ключом нужного окружения. В Ed25519 исключаются и `hash`, и `signature`, а перед парами идёт строка `<bot_id>:WebAppData`.
-4. Для входа потребуй валидный `user.id`; подтверждённый пользователь ещё должен иметь право на нужное действие. Для выдачи, оплаты и прочих повторяемых операций используй идемпотентность и проверяй бизнес-данные. Храни исходную строку только столько, сколько требует обмен на сессию, и исключи её из логов.
+1. Receive the raw `Telegram.WebApp.initData` string over HTTPS. Protected operations need another verified sign-in method when `initData` is empty.
+2. For HMAC, parse the string as URL query parameters, reject duplicate keys, and set `hash` aside. Sort the remaining `key=value` pairs and join them with LF. If `signature` is present, keep it in the HMAC input. Derive the HMAC secret with `WebAppData` as the key and the bot token as the message. Compare the computed and received HMAC in constant time.
+3. Check `auth_date` as Unix time in seconds. The examples reject future timestamps. If you need clock-skew tolerance, set a small explicit allowance and test its boundary. Use a short validity window when exchanging `initData` for a session. For third-party validation, use Telegram's Ed25519 procedure with the `bot_id` and the environment's public key. Exclude both `hash` and `signature` and put `<bot_id>:WebAppData` on the first line before the pairs.
+4. Require a valid `user.id` for sign-in and authorize each requested action separately. Use idempotency and validate business data for fulfillment, payments, and other operations that can repeat. Keep the raw string only as long as needed for the session exchange and exclude it from logs.
 
-[Официальная проверка и публичные ключи](https://core.telegram.org/bots/webapps#validating-data-received-via-the-mini-app)
+[Official validation procedures and public keys](https://core.telegram.org/bots/webapps#validating-data-received-via-the-mini-app)
 
-## Примеры
+## Examples
 
-- [Python и зависимости FastAPI/Flask](../scripts/validate_init_data.py)
-- [Node.js и middleware Express](../scripts/validate-init-data.js) в формате CommonJS.
-- [Go и middleware net/http](../scripts/validate_init_data.go)
-- [Генератор синтетических данных](../scripts/generate_test_init_data.py)
-- [Smoke-тест собственного endpoint](../scripts/smoke_test_endpoint.sh)
+- [Python with FastAPI and Flask dependencies](../scripts/validate_init_data.py)
+- [Node.js and Express middleware in CommonJS](../scripts/validate-init-data.js)
+- [Go and net/http middleware](../scripts/validate_init_data.go)
+- [Synthetic test data generator](../scripts/generate_test_init_data.py)
+- [Smoke test for your endpoint](../scripts/smoke_test_endpoint.sh)
 
-В проекте Node.js с `"type": "module"` скопируй `validate-init-data.js` как `validate-init-data.cjs`. Импортируй модуль по умолчанию и возьми нужные функции.
+In a Node.js project with `"type": "module"`, copy `validate-init-data.js` as `validate-init-data.cjs`. Import it as the default export and extract the functions you need.
 
 ```js
 import telegramAuth from './validate-init-data.cjs';
@@ -23,6 +23,6 @@ import telegramAuth from './validate-init-data.cjs';
 const { validateInitData, requireTelegramAuth } = telegramAuth;
 ```
 
-Используй тестовый токен, тестовую базу и свой стенд. Проверь факт входа, неверную подпись, неправильное окружение, истечение, время из будущего, отсутствие идентичности и отказ в доступе к чужому объекту. Для `answerWebAppQuery` возьми `query_id` из проверенного `initData`, а содержимое результата сформируй по разрешённому действию на сервере.
+Use a test token, test database, and staging environment. Test successful sign-in, invalid signatures, mismatched environments, expired and future timestamps, missing identity, and denied access to another user's resource. For `answerWebAppQuery`, take `query_id` from verified `initData` and build the result from a server-authorized action.
 
-Выбери поддерживаемую библиотеку стека или адаптируй пример. Скрипты демонстрируют HMAC и срок действия. Выдачу сессии, контроль доступа и защиту бизнес-операций добавляет проект.
+Use a supported library for your stack or adapt an example. The scripts demonstrate HMAC and freshness checks. Implement session creation, authorization, and business safeguards in your application.

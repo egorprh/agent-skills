@@ -221,13 +221,13 @@ bot.on('message', async (ctx) => {
 });
 ```
 
-## Подписки Stars
+## Stars subscriptions
 
-1. Создай ссылку [`createInvoiceLink`](https://core.telegram.org/bots/api#createinvoicelink) с `currency: "XTR"` и `subscription_period: 2592000`. Храни идентификатор тарифа и связь с пользователем на сервере. Открой счёт через `openInvoice`. До подтверждения оплаты проверь пользователя, тариф, payload, сумму и валюту в `pre_checkout_query`.
-2. Выдавай и продлевай доступ по [`successful_payment`](https://core.telegram.org/bots/api#successfulpayment). Различай `is_first_recurring` и `is_recurring`, бери срок доступа из `subscription_expiration_date`. Фиксируй платёж один раз по `telegram_payment_charge_id`. Сохраняй идентификатор платежа, используемый для управления подпиской, и связь всех последующих платежей с ней. При доставке событий не по порядку старое продление не должно сокращать срок доступа.
-3. Для отмены или разрешения автопродления вызови [`editUserStarSubscription`](https://core.telegram.org/bots/api#edituserstarsubscription). Отмена автопродления сохраняет доступ до конца оплаченного срока. Когда срок истёк и нового платежа нет, закрой доступ. Возврат обрабатывай отдельно от автопродления.
+1. Create a [`createInvoiceLink`](https://core.telegram.org/bots/api#createinvoicelink) with `currency: "XTR"` and `subscription_period: 2592000`. Store the plan identifier and its association with the user on the server. Open the invoice with `openInvoice`. Before accepting checkout, verify the user, plan, payload, amount, and currency in `pre_checkout_query`.
+2. Grant and extend access on [`successful_payment`](https://core.telegram.org/bots/api#successfulpayment). Distinguish `is_first_recurring` and `is_recurring`. Use `subscription_expiration_date` for the access expiry. Record each payment once using `telegram_payment_charge_id`. Store the charge ID used to manage the subscription and associate later charges with it. An older event arriving late must never shorten access.
+3. Use [`editUserStarSubscription`](https://core.telegram.org/bots/api#edituserstarsubscription) to disable or re-enable auto-renewal. After cancellation, keep access until the paid period ends. Revoke access after expiry if no new payment arrives. Handle refunds separately from auto-renewal.
 
-Проверяй первый платёж, продление, повтор и запоздалое событие, отмену, истечение доступа и возврат. Для сверки платежей используй [`getStarTransactions`](https://core.telegram.org/bots/api#getstartransactions).
+Test initial payment, renewal, duplicate and late events, cancellation, expiry, and refunds. Reconcile payments with [`getStarTransactions`](https://core.telegram.org/bots/api#getstartransactions).
 
 ## Issuing a Refund
 

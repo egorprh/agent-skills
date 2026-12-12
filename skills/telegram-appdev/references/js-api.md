@@ -53,7 +53,7 @@ interface InitDataUnsafe {
 }
 ```
 
-`start_param` can carry the value from a `t.me/botname/appname?startapp=VALUE` deep link. Opening a direct link does not provide an `answerWebAppQuery` route. See [launch modes](lifecycle.md#точки-входа) and [native sharing](native-sharing.md).
+`start_param` can carry the value from a `t.me/botname/appname?startapp=VALUE` deep link. Opening a direct link does not provide an `answerWebAppQuery` route. See [launch modes](lifecycle.md#launch-modes) and [native sharing](native-sharing.md).
 
 ## Core Methods
 

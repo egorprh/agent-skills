@@ -420,13 +420,13 @@ function startLocationTracking(onUpdate, onReady) {
 
 ## 8. Fullscreen Mode
 
-Используй одну адаптивную оболочку. Для простой формы или другого одноэкранного сценария достаточно Expanded и рабочего браузерного режима. Если Fullscreen помогает выполнить задачу, добавь переключатель и здесь. Для многоэкранных приложений и крупных платформ предусматривай Fullscreen и доступный переключатель на поддерживаемых клиентах.
+Use one responsive app shell. A simple form or other single-screen flow can use Expanded and a usable browser mode. Add a fullscreen toggle to a simple flow if it helps the user complete the task. For multi-screen apps and larger platforms, support Fullscreen and provide an accessible toggle on compatible clients.
 
-- **Telegram Expanded** — исходный режим. Вызови `expand()`, чтобы занять доступную высоту в Telegram. Если состояние окна пришло после старта SDK, перепроверь исходный режим по первому стабильному событию. Если клиент уже находится в Fullscreen, отрази это состояние и сохрани возможность выхода, включая ошибки загрузки профиля.
-- **Telegram Fullscreen** — включается переключателем «Полноэкранный режим» в настройках, профиле, меню или на подходящем экране. Проверяй версию WebApp API (8.0+) и наличие `requestFullscreen()` и `exitFullscreen()`. Подпишись на `fullscreenChanged` и `fullscreenFailed` до отправки запроса. Пока идёт переключение, блокируй повторное действие. Если клиент не прислал событие, по тайм-ауту перечитай `isFullscreen` и разблокируй переключатель. Сверяй переключатель с `isFullscreen`, в том числе при выходе через интерфейс Telegram. При отказе входа вернись к Expanded, если клиент фактически не в Fullscreen. На клиенте без поддержки скрой переключатель или покажи недоступность с коротким объяснением. Снимай подписки при размонтировании.
-- **Обычный браузер** — адаптируй макет к узкому и широкому окну. Поддержи браузерную навигацию и обычные элементы для действий, которые в Telegram выполняют нативные кнопки. Переключатель режима Telegram скрывай. Наличие объекта SDK само по себе не подтверждает запуск внутри Telegram, а сигналы для выбора представления не дают права на доступ к данным.
+- **Telegram Expanded.** Use this by default. Call `expand()` to occupy the available height. If viewport state arrives after SDK startup, check the initial mode again on the first stable event. If the client is already in Fullscreen, reflect that state and keep an exit available, including when the profile fails to load.
+- **Telegram Fullscreen.** Put the toggle in settings, the profile, a menu, or another relevant screen. Check WebApp API 8.0+ and verify that `requestFullscreen()` and `exitFullscreen()` exist. Subscribe to `fullscreenChanged` and `fullscreenFailed` before requesting a change. Disable repeat actions while the request is pending. If no event arrives, read `isFullscreen` again after a timeout and re-enable the toggle. Keep the toggle in sync with `isFullscreen`, including when the user exits through Telegram controls. If entering fails, fall back to Expanded if the client is outside Fullscreen. On unsupported clients, hide or disable the toggle with a short explanation. Remove listeners on unmount.
+- **Regular browser.** Support narrow and wide layouts. Keep browser navigation and provide on-page equivalents for actions that use Telegram controls. Hide the Telegram fullscreen toggle. The presence of the SDK does not establish that the app is running inside Telegram. Presentation signals cannot grant data access.
 
-Обновляй геометрию по `safeAreaChanged`, `contentSafeAreaChanged`, `fullscreenChanged` и стабильному `viewportChanged`. Для закреплённых элементов бери `viewportStableHeight` только после стабильного события; если высота недоступна или видимая область стала ниже, используй доступную высоту окна, чтобы нижние действия оставались видны. Если SDK публикует safe areas через CSS-переменные, используй их в CSS. Если SDK и браузер возвращают системный отступ для одного края, бери большее из двух значений, включая случай, когда один источник пока возвращает ноль. Отступ элементов Telegram прибавляй отдельно. Учитывай системную безопасную зону и область элементов Telegram один раз на уровне оболочки, включая шапку и нижние действия. В Fullscreen Telegram делает шапку прозрачной, поэтому проверь контраст системных элементов. Проверь клавиатуру, смену ориентации там, где она поддерживается, и сохранение открытого экрана при смене режима. Если клавиатура меняет только визуальную область окна, учитывай её нижнюю границу через `visualViewport` там, где он доступен.
+Update the layout on `safeAreaChanged`, `contentSafeAreaChanged`, `fullscreenChanged`, and stable `viewportChanged` events. For fixed elements, read `viewportStableHeight` after a stable event. Fall back to the available viewport height if the value is missing or the visible area is smaller so bottom actions stay in view. Use the SDK's CSS safe-area variables when available. If both the browser and the SDK report a device inset for the same edge, use the larger of the two, including when one source temporarily reports zero. Add Telegram's content inset separately. Apply both types once at the app shell, including the header and bottom actions. Telegram's header is transparent in Fullscreen, so check system UI contrast. Test the keyboard, supported orientation changes, and preserving the open screen when switching modes. If the keyboard only shrinks the visual viewport, use `visualViewport` where available to account for its bottom edge.
 
 [Telegram Mini Apps API](https://core.telegram.org/bots/webapps#initializing-mini-apps)
 
@@ -531,13 +531,13 @@ function stopGameLoop() {
 
 ## 10. Header and Chrome Colors
 
-Бери цвета системной шапки, подложки WebView и нижней панели из той же темы, что и прилегающие поверхности приложения. Используй утверждённые токены темы или цвета из `DESIGN.md`. Связывай отдельно верхнюю, основную и нижнюю поверхности, если в дизайне они отличаются. Для проекта, который следует палитре Telegram, подходят ключи `bg_color`, `secondary_bg_color` и `bottom_bar_bg_color` в поддерживаемых методах.
+Use the same theme for the Telegram header, WebView background, and bottom bar as for the matching app surfaces. Use the project's theme tokens or colors in `DESIGN.md`. Map the top, main, and bottom surfaces separately if they differ. If the app follows Telegram's palette, use supported keys such as `bg_color`, `secondary_bg_color`, and `bottom_bar_bg_color`.
 
-- `setHeaderColor()` задаёт фон шапки Telegram. С версии 6.1 доступны ключи `bg_color` и `secondary_bg_color`. Произвольный `#RRGGBB` используй с 6.9.
-- `setBackgroundColor()` с версии 6.1 задаёт подложку Mini App. Принимает `#RRGGBB`, `bg_color` или `secondary_bg_color`.
-- `setBottomBarColor()` с версии 7.10 задаёт фон нативной нижней панели и системной панели навигации на Android. Принимает `#RRGGBB`, `bg_color`, `secondary_bg_color` или `bottom_bar_bg_color`.
+- `setHeaderColor()` sets the Telegram header background. Use the keys `bg_color` and `secondary_bg_color` on 6.1+ and custom `#RRGGBB` colors on 6.9+.
+- `setBackgroundColor()` sets the Mini App background on 6.1+. It accepts `#RRGGBB`, `bg_color`, or `secondary_bg_color`.
+- `setBottomBarColor()` sets the native bottom bar and the Android system navigation bar background on 7.10+. It accepts `#RRGGBB`, `bg_color`, `secondary_bg_color`, or `bottom_bar_bg_color`.
 
-Пример вызова из слоя темы. `header`, `background` и `bottomBar` содержат непрозрачные цвета в формате `#RRGGBB`.
+The following theme-layer example takes opaque `#RRGGBB` values for `header`, `background`, and `bottomBar`.
 
 ```js
 function applyTelegramColors(tg, { header, background, bottomBar }) {
@@ -552,7 +552,7 @@ function applyTelegramColors(tg, { header, background, bottomBar }) {
 }
 ```
 
-Вызывай этот код только внутри Telegram при применении темы. Повтори вызов при изменении выбранной темы проекта, а при следовании теме Telegram пересчитай токены по событию `themeChanged`. Если уже выбранная тема меняет фон шапки в Expanded и Fullscreen, обновляй цвет при `fullscreenChanged`. В Fullscreen шапка Telegram прозрачна. Проверь читаемость строки состояния и системных кнопок поверх реального фона приложения. Фон собственных элементов и цвета текста задавай через тему проекта в CSS.
+Call this code only inside Telegram when applying a theme. Call it again when the app theme changes. If the app follows the Telegram theme, update the tokens on `themeChanged`. If the selected theme uses different header backgrounds in Expanded and Fullscreen, update the color on `fullscreenChanged`. Telegram's Fullscreen header is transparent. Check that the status bar and system controls are readable over the actual app background. Set the background and text colors of app-owned elements through the CSS theme.
 
 [Telegram Mini Apps API](https://core.telegram.org/bots/webapps#initializing-mini-apps)
 

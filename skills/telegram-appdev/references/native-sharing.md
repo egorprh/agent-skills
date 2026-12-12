@@ -1,24 +1,24 @@
-# Выбор чата и отправка контента
+# Chat selection and sharing
 
-Показывай нативное действие при поддержке нужной версии WebApp API и наличии метода. Запускай диалог по действию пользователя. Предусмотри отмену, устаревшие подготовленные данные и рабочую альтернативу в браузере.
+Offer each native action when the client supports the required WebApp API version and method. Open dialogs in response to user actions. Account for cancellation, expired prepared data, and a usable browser fallback.
 
-## Выбор чата через requestChat
+## Select a chat with requestChat
 
-1. Сервер проверяет личность пользователя и вызывает [`savePreparedKeyboardButton`](https://core.telegram.org/bots/api#savepreparedkeyboardbutton) с его Telegram `user_id`. Передавай кнопку `request_chat` и задай необходимые ограничения на выбор чата.
-2. Передай `id` подготовленной кнопки клиенту. На WebApp API 9.6+ вызови `tg.requestChat(id, callback)`. `false` означает, что отправка результата не подтверждена. Из callback идентификатор чата не приходит.
-3. Обработай `message.chat_shared` в обновлении Bot API, сверь его `request_id` и пользователя с сохранённым запросом. Полученный `chat_id` сам по себе не даёт прав на действия в чате. Проверь права бота и пользователя перед операцией. Если вызов недоступен, предложи закончить шаг в личном чате с ботом через reply-клавиатуру.
+1. Verify the user's identity on the server and call [`savePreparedKeyboardButton`](https://core.telegram.org/bots/api#savepreparedkeyboardbutton) with their Telegram `user_id`. Supply a `request_chat` button with the required chat-selection constraints.
+2. Return the prepared button's `id` to the frontend. On WebApp API 9.6+, call `tg.requestChat(id, callback)`. A result of `false` means that sending the selection was not confirmed. The callback does not include the chat ID.
+3. Handle `message.chat_shared` in the Bot API update. Match its `request_id` and the user to the stored request. Check the bot's and user's permissions before acting on the returned `chat_id`. If this API is unavailable, offer a reply-keyboard flow in a private chat with the bot.
 
-[Запрос чата и ответ ChatShared](https://core.telegram.org/bots/api#keyboardbuttonrequestchat) · [WebApp API](https://core.telegram.org/bots/webapps#initializing-mini-apps)
+[Chat request and ChatShared response](https://core.telegram.org/bots/api#keyboardbuttonrequestchat) · [WebApp API](https://core.telegram.org/bots/webapps#initializing-mini-apps)
 
-## Поделиться сообщением
+## Share a message
 
-1. Сервер проверяет, можно ли делиться выбранным объектом, и формирует `InlineQueryResult`. Вызови [`savePreparedInlineMessage`](https://core.telegram.org/bots/api#savepreparedinlinemessage) для подтверждённого Telegram `user_id`, укажи допустимые типы чатов и верни клиенту `id` и `expiration_date`.
-2. На WebApp API 8.0+ передай этот `id` в `tg.shareMessage(id, callback)`. Пользователь выбирает получателя. Обнови подготовленный результат, если срок действия истёк. Показывай подтверждение отправки только после успешного callback или соответствующего события.
-3. При отсутствии поддержки предложи скопировать ссылку или вернуться к inline-режиму, если у бота он настроен. Для ответа на конкретный запуск, который передал `query_id`, применяй отдельный сценарий [`answerWebAppQuery`](payments.md#answerwebappquery-inline-button-mode).
+1. On the server, check that the user can share the selected resource and build an `InlineQueryResult`. Call [`savePreparedInlineMessage`](https://core.telegram.org/bots/api#savepreparedinlinemessage) for the verified Telegram `user_id`, specify the allowed chat types, and return the `id` and `expiration_date`.
+2. On WebApp API 8.0+, pass the ID to `tg.shareMessage(id, callback)`. The user chooses where to send it. Refresh the prepared result if it expires. Show confirmation after a successful callback or the corresponding success event.
+3. On unsupported clients, offer to copy a link or return to inline mode if the bot supports it. To respond to a particular launch that supplied `query_id`, use the separate [`answerWebAppQuery` flow](payments.md#answerwebappquery-inline-button-mode).
 
-## Stories и emoji status
+## Stories and emoji status
 
-- Для Stories используй `tg.shareToStory(mediaUrl, { text })` с WebApp API 7.8+. Передавай доступный HTTPS URL медиа, которым пользователь может делиться. Это открывает редактор. Ссылка `widget_link` в Stories доступна пользователям Premium. Предусмотри публикацию без неё.
-- Для emoji status с WebApp API 8.0+ используй `setEmojiStatus` для подтверждения конкретного статуса пользователем. Если продукту нужно обновлять статус позже, запроси согласие через `requestEmojiStatusAccess`, затем используй серверный [`setUserEmojiStatus`](https://core.telegram.org/bots/api#setuseremojistatus). Отказ пользователя оставляет основной сценарий рабочим.
+- To share to Stories on WebApp API 7.8+, call `tg.shareToStory(mediaUrl, { text })` with an accessible HTTPS URL for media the user may share. Telegram opens the story editor. Premium users can include a `widget_link`. Support sharing without the link.
+- For emoji status on WebApp API 8.0+, use `setEmojiStatus` to let the user confirm a specific status. If the app needs to change it later, ask for permission with `requestEmojiStatusAccess` and use the server-side [`setUserEmojiStatus`](https://core.telegram.org/bots/api#setuseremojistatus). Keep the primary flow usable when the user declines.
 
-[Контракт Stories и emoji status](https://core.telegram.org/bots/webapps#initializing-mini-apps)
+[Official Stories and emoji status API](https://core.telegram.org/bots/webapps#initializing-mini-apps)
